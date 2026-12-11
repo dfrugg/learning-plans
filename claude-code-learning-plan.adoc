@@ -1,0 +1,370 @@
+= Claude Code & agentic coding learning plan
+
+Dec 10, 2026 · @Daniel
+
+== How to use this plan
+
+This is a 6-week plan, about 5–7 hours a week, that takes you from "what
+is an agent" to running Claude Code unattended in CI. Each phase builds
+on the last, and the resources are all free.
+
+Every week follows the same loop, built around how you learn:
+
+[arabic]
+. *Read* the concept first, using the official docs or an engineering
+post, so you have the mental model.
+. *Watch* a video or course lesson that shows the concept in use.
+. *Build* a lab on a real repo. Pick one non-trivial codebase you know
+well (a work service or a sizable open-source project) and use it for
+every lab. Its accumulated `CLAUDE.md`, commands and hooks become your
+portfolio.
+. *Reflect* for 10 minutes in a `LEARNING.md` file: what worked, what
+Claude got wrong, and what you'd configure differently.
+
+*Prerequisites:* Claude Code needs a paid Claude plan (Pro or higher) or
+Anthropic API credits. That's the only cost; every learning resource
+below is free. Course platforms like Coursera and DataCamp sometimes put
+the same Anthropic courses behind paywalls, so use the free Anthropic
+Academy (Skilljar) versions linked here.
+
+*Pace:* If a phase feels familiar, skim its reading and go straight to
+the lab. Don't skip the labs, though. With agentic tools, intuition
+comes from watching the agent succeed and fail on your own code.
+
+== Phase 1 (week 1): How agents actually work
+
+Goal: understand an agent as "an LLM autonomously using tools in a
+loop," and why context is its scarcest resource. Every later Claude Code
+habit follows from these two ideas.
+
+*Read*
+
+* https://www.anthropic.com/engineering/building-effective-agents[Building
+effective agents]. This is the foundational post. It covers the
+augmented LLM, the difference between workflows and agents, and the core
+patterns (prompt chaining, routing, parallelization,
+orchestrator-workers, evaluator-optimizer).
+* https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents[Effective
+context engineering for AI agents]. Explains context rot, the "attention
+budget," compaction, structured note-taking and sub-agent isolation.
+Treat it as the theory behind half of Claude Code's features.
+* https://code.claude.com/docs/en/how-claude-code-works[How Claude Code
+works]. Covers the loop of gather context, take action and verify
+results; built-in tools; and execution environments.
+* https://code.claude.com/docs/en/glossary[Glossary]. Skim it once so
+the vocabulary (compaction, hooks, subagents, MCP) is familiar before
+you meet it.
+
+*Watch*
+
+* https://ai.engineer/talks/Lue8K2jqfKk-claude-code-evolution-agentic-coding[Claude
+Code & the evolution of agentic coding], Boris Cherny (creator of Claude
+Code) at AI Engineer World's Fair, about 18 min. Explains why the tool
+is deliberately unopinionated and low-level.
+* Optional, deeper:
+https://newsletter.pragmaticengineer.com/p/building-claude-code-with-boris-cherny[Building
+Claude Code with Boris Cherny], the Pragmatic Engineer podcast. Good on
+origins and his personal workflow.
+
+*Build*
+
+* ☐ Write a toy agent loop of about 100 lines in your strongest language
+against the Claude API: one model call, two tools (`read_file`,
+`run_shell`), and a loop that feeds tool results back until the model
+stops calling tools. It costs cents in API credits and permanently
+demystifies what Claude Code does.
+* ☐ Log every turn's token count, and watch how fast context grows when
+the agent reads files.
+
+*You're ready to move on when* you can explain, without notes, why a
+long session degrades and what an agent harness adds on top of a raw
+model.
+
+== Phase 2 (weeks 2–3): Claude Code core usage
+
+Goal: daily-driver fluency. Install it, give it project memory with
+`CLAUDE.md`, control permissions, and internalize the explore → plan →
+code → commit rhythm.
+
+*Read*
+
+* https://code.claude.com/docs/en/overview[Claude Code overview]. Covers
+installation and first session.
+* https://code.claude.com/docs/en/best-practices[Best practices for
+Claude Code]. This is the most important page in the docs; read it
+twice. Its organizing principle is that the context window fills fast
+and performance drops as it fills.
+* https://code.claude.com/docs/en/memory[Memory (CLAUDE.md vs. auto
+memory)] and https://code.claude.com/docs/en/claude-directory[Explore
+the .claude directory]. These cover where configuration lives and what
+loads when.
+* https://code.claude.com/docs/en/common-workflows[Common workflows].
+Recipes for codebase onboarding, bug fixing, refactoring, resuming
+sessions and piping Claude into scripts.
+
+*Watch / take the course*
+
+* https://anthropic.skilljar.com/claude-code-101[Claude Code 101]
+(Anthropic Academy, free, about 1.5 hours, 12 lessons). Covers the
+agentic loop, context window, tools and permissions, then `/compact`,
+`/clear` and customizing with `CLAUDE.md`. It's the official starting
+course for experienced engineers new to coding agents.
+* https://learn.deeplearning.ai/courses/claude-code-a-highly-agentic-coding-assistant[Claude
+Code: A Highly Agentic Coding Assistant] (DeepLearning.AI with
+Anthropic, about 2 hours, 10 video lessons). Taught by Anthropic's Elie
+Schoppik, it works three real codebases end to end. The videos are free;
+the graded assignment needs PRO.
+* https://anthropic.ondemand.goldcast.io/on-demand/c435c2ff-014c-4868-a7c9-51300bdb0d14[Claude
+Code: Foundations] (Anthropic on-demand webinar). A hands-on intro from
+the Claude Code specialist team. Use it if you want a second, live-demo
+pass.
+
+*Build* (on your chosen repo)
+
+* ☐ *Codebase Q&A first.* Before changing anything, spend 30 minutes
+only asking questions: how auth works, where X is configured, why Y is
+structured this way. This is the lowest-risk way to calibrate trust.
+* ☐ Run `/init`, then hand-edit the generated `CLAUDE.md` down to what
+Claude can't infer: build and test commands, conventions and gotchas.
+Keep it short.
+* ☐ Fix one real bug using the explicit loop: "explore, don't code yet"
+→ plan → implement → run tests → commit.
+* ☐ Write a feature test-first: have Claude write failing tests, commit
+them, then implement until green without editing the tests.
+* ☐ Deliberately exhaust context on a long task, notice the quality
+drop, then practice `/clear` versus `/compact` with focus instructions.
+* ☐ Configure permission allow-rules for your safe commands (test
+runner, linter, `git status`) so you stop clicking approve for routine
+actions.
+
+*You're ready to move on when* Claude reliably follows your `CLAUDE.md`
+and you instinctively plan before asking for code.
+
+== Phase 3 (week 4): Extending Claude Code with skills, hooks and MCP
+
+Goal: know which extension point solves which problem, and build one of
+each. The mental model: `CLAUDE.md` is always-on context, skills are
+on-demand knowledge and workflows, MCP is external connections,
+subagents are isolation, hooks are deterministic automation, and plugins
+package all of these.
+
+*Read*
+
+* https://code.claude.com/docs/en/features-overview[Extend Claude Code
+(features overview)]. Shows when each feature loads and what it costs in
+context. Read this before any individual feature page.
+* https://claude.com/resources/articles/steering-claude-code-skills-hooks-rules-subagents-and-more[Steering
+Claude Code: when to use CLAUDE.md&#44; skills&#44; hooks&#44; and
+subagents]. A decision guide from Anthropic.
+* Feature references: https://code.claude.com/docs/en/skills[Skills],
+https://code.claude.com/docs/en/hooks-guide[Hooks guide] and
+https://code.claude.com/docs/en/mcp[MCP].
+
+*Watch / take the course*
+
+* https://anthropic.skilljar.com/introduction-to-agent-skills[Introduction
+to agent skills] (Anthropic Academy, free, about 1 hour). Covers
+`SKILL.md`, tool restrictions, multi-file skills, choosing between
+features, sharing and troubleshooting.
+* https://anthropic.skilljar.com/[Introduction to Model Context
+Protocol] (Anthropic Academy, free). Build an MCP server and client in
+Python. Take it if you'll connect Claude to internal systems.
+
+*Build*
+
+* ☐ *Skill:* capture a procedure you repeat (cutting a release, adding
+an API endpoint the house way, writing a migration) as a project skill
+in `.claude/skills/`. Check that Claude triggers it on its own from a
+natural request.
+* ☐ *Hook:* add a post-edit hook that runs your formatter or linter, and
+a pre-tool hook that blocks edits to a protected path (for example,
+generated code or `migrations/`). Notice the difference: `CLAUDE.md`
+asks, hooks enforce.
+* ☐ *MCP:* connect one real external system, such as your issue tracker,
+a read-only database, or a docs source. Then have Claude implement a
+ticket end to end from the ticket text.
+* ☐ Run `/context` before and after adding each piece, and record its
+context cost in `LEARNING.md`.
+
+*You're ready to move on when* you can look at a new team annoyance and
+immediately say whether it's a `CLAUDE.md` line, a skill, a hook or an
+MCP server.
+
+== Phase 4 (week 5): Autonomy at scale with subagents, parallelism, headless and CI
+
+Goal: move from supervising one session to delegating long, unattended
+work you can verify afterward. This is where the agentic approach starts
+to compound.
+
+*Read*
+
+* https://code.claude.com/docs/en/sub-agents[Subagents]. Covers isolated
+context windows, the built-in Explore and Plan agents, and custom
+agents.
+* https://code.claude.com/docs/en/headless[Headless mode]. Covers
+`claude -p`, structured output and `--bare` for reproducible scripted
+runs.
+* https://code.claude.com/docs/en/github-actions[Claude Code GitHub
+Actions]. Covers `@claude` in PRs and issues, and the
+https://github.com/anthropics/claude-code-action[claude-code-action]
+repo with its ready-made example workflows.
+* https://code.claude.com/docs/en/plugins/overview[Plugins]. Covers
+bundling skills, hooks, subagents and MCP servers into one installable
+unit for your team.
+* https://code.claude.com/docs/en/agent-sdk/overview[Agent SDK
+overview]. The same loop as Claude Code, embedded in your own
+applications.
+
+*Watch / take the course*
+
+* https://anthropic.skilljar.com/claude-code-in-action[Claude Code in
+Action] (Anthropic Academy, free). This is the advanced follow-on to
+101. Lessons cover steering long sessions, a `CLAUDE.md` that gets
+followed, verification skills, permission modes, hooks, routines and
+headless, GitHub Actions and code review, verifying unsupervised runs,
+and plugins.
+* https://anthropic.skilljar.com/[Introduction to Subagents] (Anthropic
+Academy, free). Covers custom subagents via `/agents` and common
+anti-patterns, like subagents that hide critical test output.
+* https://every.to/podcast/transcript-how-to-use-claude-code-like-the-people-who-built-it[How
+to Use Claude Code Like the People Who Built It], Cat Wu and Boris
+Cherny on Every's _AI & I_. Has a good segment on what Anthropic learned
+about using subagents well. Video links are on the page.
+
+*Build*
+
+* ☐ Create a read-only "code reviewer" subagent and a "test
+investigator" subagent. Use them on a real PR and compare against a
+single-session review.
+* ☐ Run two parallel sessions in separate git worktrees on independent
+tasks, then review and merge both.
+* ☐ Write a headless script, such as a nightly `claude -p` job that
+triages new lint warnings or flaky tests into a markdown report.
+* ☐ Install the GitHub Action on a sandbox repo, open an issue, and have
+`@claude` turn it into a PR. Review that PR as strictly as you would a
+junior engineer's.
+* ☐ Package your Phase 3 skill, hooks and subagents as a plugin that a
+teammate installs.
+
+*You're ready to move on when* you can hand off a multi-hour task, walk
+away, and check the result efficiently with tests, hooks and a reviewer
+subagent rather than by rereading every diff.
+
+== Phase 5 (week 6 and beyond): Capstone and ongoing practice
+
+Goal: prove proficiency on something real, then keep current. Claude
+Code ships changes often, so plan on light ongoing reading.
+
+*Capstone: pick one*
+
+* ☐ *Large-scale change:* run a real migration (a framework upgrade, a
+library swap, a deprecated-API removal) across a sizable codebase, using
+a plan file, parallel subagents and test-gated verification. Read
+https://claude.com/resources/articles/ai-code-migration[How Anthropic
+runs large-scale code migrations with Claude Code] first.
+* ☐ *Team rollout:* produce a shared plugin for your team with
+`CLAUDE.md` conventions, two or three skills, guardrail hooks and a
+review subagent, plus a one-page "how we use Claude Code" guide. Read
+https://claude.com/resources/articles/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start[How
+Claude Code works in large codebases] first.
+* ☐ *Build an agent:* use the Agent SDK to build a small internal agent
+(an on-call triage bot, a PR summarizer) that runs outside your
+terminal.
+
+Whichever you pick, write a short retrospective covering time saved,
+where the agent failed, and what configuration fixed it. That's the
+artifact that shows proficiency to your team.
+
+*Org-level reading* (for when you start influencing how your team works)
+
+* https://claude.com/resources/articles/the-ai-native-sdlc-playbook[The
+AI-native SDLC playbook]
+* https://claude.com/resources/articles/running-an-ai-native-engineering-org[Running
+an AI-native engineering org]
+* https://claude.dev/blog/solving-code-review-at-anthropic/[How the
+Claude Code team does code review]
+
+*Staying current* (about 30 minutes a week)
+
+* Skim the https://code.claude.com/docs/en/changelog[Claude Code
+changelog] and try one new feature each week.
+* Follow the https://www.anthropic.com/engineering[Anthropic Engineering
+blog] for deeper posts on agents, tools and context.
+* Watch the recorded sessions from Anthropic's Code w/ Claude
+conference, for example the
+https://claude.com/code-with-claude/session/sf-live-coding-session-with-boris-cherny-and-jarred-sumner[live
+coding session with Boris Cherny and Jarred Sumner], to see how the
+Claude Code team works in practice.
+* Revisit your `CLAUDE.md` monthly and prune anything Claude now does
+correctly without being told.
+
+== Resource index
+
+All free. Courses on Anthropic Academy need only an email sign-up and
+issue a certificate.
+
+[cols=",,,",options="header",]
+|===
+|Resource |Format |Phase |Time
+|https://www.anthropic.com/engineering/building-effective-agents[Building
+effective agents] |Reading |1 |30 min
+
+|https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents[Effective
+context engineering for AI agents] |Reading |1 |30 min
+
+|https://code.claude.com/docs/en/how-claude-code-works[How Claude Code
+works] |Docs |1 |20 min
+
+|https://ai.engineer/talks/Lue8K2jqfKk-claude-code-evolution-agentic-coding[Claude
+Code & the evolution of agentic coding] |Video |1 |18 min
+
+|https://code.claude.com/docs/en/best-practices[Best practices for
+Claude Code] |Docs |2 |45 min
+
+|https://code.claude.com/docs/en/common-workflows[Common workflows]
+|Docs |2 |30 min
+
+|https://anthropic.skilljar.com/claude-code-101[Claude Code 101] |Course
+|2 |1.5 hr
+
+|https://learn.deeplearning.ai/courses/claude-code-a-highly-agentic-coding-assistant[Claude
+Code: A Highly Agentic Coding Assistant] |Video course |2 |2 hr
+
+|https://anthropic.ondemand.goldcast.io/on-demand/c435c2ff-014c-4868-a7c9-51300bdb0d14[Claude
+Code: Foundations] |Webinar |2 |1 hr
+
+|https://code.claude.com/docs/en/features-overview[Extend Claude Code]
+|Docs |3 |30 min
+
+|https://claude.com/resources/articles/steering-claude-code-skills-hooks-rules-subagents-and-more[Steering
+Claude Code] |Reading |3 |20 min
+
+|https://anthropic.skilljar.com/introduction-to-agent-skills[Introduction
+to agent skills] |Course |3 |1 hr
+
+|https://anthropic.skilljar.com/[Introduction to MCP] |Course |3 |1–2 hr
+
+|https://anthropic.skilljar.com/claude-code-in-action[Claude Code in
+Action] |Course |4 |3 hr
+
+|https://anthropic.skilljar.com/[Introduction to Subagents] |Course |4
+|1 hr
+
+|https://code.claude.com/docs/en/github-actions[Claude Code GitHub
+Actions] |Docs |4 |30 min
+
+|https://every.to/podcast/transcript-how-to-use-claude-code-like-the-people-who-built-it[Cat
+Wu & Boris Cherny on AI & I] |Video / podcast |4 |1 hr
+
+|https://claude.com/resources/articles/ai-code-migration[AI code
+migrations at Anthropic] |Reading |5 |20 min
+
+|https://www.anthropic.com/engineering[Anthropic Engineering blog]
+|Reading |Ongoing |—
+|===
+
+Times are approximate. Courses linked to the
+https://anthropic.skilljar.com/[Anthropic Academy catalog] are listed
+there by name. The same Anthropic courses also appear on Coursera and
+DataCamp, where some versions sit behind a subscription, so prefer the
+Academy links.
